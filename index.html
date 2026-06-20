@@ -1,0 +1,483 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>餐饮灵感发散器</title>
+<style>
+:root {
+  --primary: #FF6B35;
+  --primary-light: #FFF0E8;
+  --primary-dark: #E55A2B;
+  --secondary: #1D9E75;
+  --secondary-light: #E8F5F0;
+  --bg: #F8F6F3;
+  --card: #FFFFFF;
+  --text: #2D2D2D;
+  --text-light: #888;
+  --border: #EEE;
+  --shadow: 0 2px 12px rgba(0,0,0,.06);
+  --radius: 14px;
+  --nav-h: 60px;
+  --header-h: 52px;
+  --danger: #E74C3C;
+  --star: #FFB800;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg); color: var(--text);
+  max-width: 480px; margin: 0 auto;
+  min-height: 100vh; padding-bottom: calc(var(--nav-h) + 20px);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.header {
+  position: sticky; top:0; z-index:100;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff; height: var(--header-h);
+  display:flex; align-items:center; justify-content:center;
+  font-size: 18px; font-weight:700; letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(255,107,53,.3);
+}
+.header .back-btn {
+  position:absolute; left:12px; top:50%; transform:translateY(-50%);
+  background:none; border:none; color:#fff; font-size:20px; cursor:pointer;
+  padding:6px;
+}
+.header .action-btn {
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  background:rgba(255,255,255,.2); border:none; color:#fff;
+  padding:6px 12px; border-radius:20px; font-size:13px; cursor:pointer;
+}
+.bottom-nav {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  max-width:480px; width:100%;
+  height:var(--nav-h); background:var(--card);
+  display:flex; align-items:center; justify-content:space-around;
+  box-shadow: 0 -2px 12px rgba(0,0,0,.06);
+  z-index:100; border-radius: 16px 16px 0 0;
+  padding: 0 8px;
+}
+.nav-item {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:none; border:none; cursor:pointer; padding:8px 6px;
+  color:var(--text-light); font-size:11px;
+  transition: color .2s; min-width:56px;
+}
+.nav-item.active { color:var(--primary); font-weight:600; }
+.nav-item .nav-icon { font-size:22px; }
+.view { display:none; padding:16px; min-height: calc(100vh - var(--header-h) - var(--nav-h) - 40px); }
+.view.active { display:block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.breadcrumb { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:12px 0; font-size:13px; }
+.breadcrumb .crumb { color:var(--primary); cursor:pointer; font-weight:500; }
+.breadcrumb .crumb.current { color:var(--text); cursor:default; font-weight:700; }
+.category-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+.cat-card { background:var(--card); border-radius:var(--radius); padding:24px 14px; text-align:center; cursor:pointer; box-shadow:var(--shadow); border:2px solid transparent; transition: transform .2s; }
+.cat-card:active { transform:scale(.96); border-color:var(--primary); }
+.cat-card .cat-icon { font-size:42px; display:block; margin-bottom:10px; }
+.cat-card .cat-name { font-size:16px; font-weight:700; }
+.cat-card .cat-count { font-size:12px; color:var(--text-light); margin-top:4px; }
+.subcat-list { display:flex; flex-direction:column; gap:10px; }
+.subcat-item { background:var(--card); border-radius:var(--radius); padding:18px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:var(--shadow); border-left:4px solid var(--primary); }
+.subcat-item:active { background:var(--primary-light); }
+.subcat-item .subcat-name { font-size:16px; font-weight:600; }
+.subcat-item .subcat-arrow { color:var(--text-light); font-size:18px; }
+.merchant-list { display:flex; flex-direction:column; gap:12px; }
+.merchant-card { background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+.merchant-card .mc-header { display:flex; gap:12px; }
+.merchant-card .mc-avatar { width:64px; height:64px; border-radius:12px; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; overflow:hidden; }
+.merchant-card .mc-avatar img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
+.merchant-card .mc-info { flex:1; min-width:0; }
+.merchant-card .mc-name { font-size:16px; font-weight:700; margin-bottom:4px; }
+.merchant-card .mc-meta { font-size:12px; color:var(--text-light); display:flex; gap:10px; flex-wrap:wrap; }
+.merchant-card .mc-rating { color:var(--star); font-weight:600; }
+.merchant-card .mc-tags { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+.merchant-card .mc-tag { background:var(--secondary-light); color:var(--secondary); padding:2px 8px; border-radius:10px; font-size:11px; }
+.merchant-card .mc-coupon { margin-top:12px; padding:12px; border-radius:10px; background:linear-gradient(135deg,#FFF5F0,#FFE8D6); display:flex; align-items:center; justify-content:space-between; }
+.mc-coupon-info .mc-coupon-amount { font-size:20px; font-weight:800; color:var(--primary); }
+.mc-coupon-info .mc-coupon-desc { font-size:12px; color:var(--text-light); display:block; margin-top:2px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; cursor:pointer; font-size:15px; font-weight:600; padding:12px 24px; border-radius:25px; transition:all .2s; min-height:44px; }
+.btn:active { transform:scale(.95); }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-secondary { background:var(--secondary); color:#fff; }
+.btn-outline { background:#fff; color:var(--primary); border:2px solid var(--primary); }
+.btn-sm { padding:6px 16px; font-size:13px; min-height:34px; border-radius:20px; }
+.btn-block { width:100%; }
+.btn:disabled { opacity:.5; pointer-events:none; }
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; display:flex; align-items:center; justify-content:center; }
+.modal { background:var(--card); border-radius:var(--radius); width:90%; max-width:400px; max-height:80vh; overflow-y:auto; padding:24px; animation:slideUp .3s ease; position:relative; }
+@keyframes slideUp { from{opacity:0;transform:translateY(40px);} to{opacity:1;transform:translateY(0);} }
+.modal h3 { font-size:18px; margin-bottom:16px; }
+.modal .close-btn { position:sticky; top:0; float:right; background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-light); z-index:1; }
+.coupon-ticket { background:linear-gradient(135deg,#FF6B35,#FF8C5A); color:#fff; border-radius:var(--radius); padding:24px; text-align:center; margin-bottom:16px; }
+.coupon-ticket .ticket-amount { font-size:48px; font-weight:900; }
+.coupon-ticket .ticket-desc { font-size:14px; opacity:.9; margin-top:8px; }
+.coupon-ticket .ticket-code { margin-top:16px; padding:8px 16px; background:rgba(255,255,255,.2); border-radius:8px; font-size:13px; font-family:monospace; }
+.verify-input { width:100%; padding:14px; border:2px solid var(--border); border-radius:10px; font-size:24px; text-align:center; letter-spacing:8px; outline:none; }
+.verify-input:focus { border-color:var(--primary); }
+.verify-input.error { border-color:var(--danger); animation:shake .4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+.verify-error { color:var(--danger); font-size:13px; margin-top:8px; display:none; }
+.tabs { display:flex; margin-bottom:16px; background:var(--bg); border-radius:25px; padding:4px; }
+.tab-btn { flex:1; padding:10px; border:none; background:none; cursor:pointer; border-radius:25px; font-size:14px; font-weight:500; color:var(--text-light); }
+.tab-btn.active { background:var(--primary); color:#fff; }
+.coupon-item { background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); margin-bottom:12px; border-left:4px solid var(--primary); }
+.coupon-item.used { border-left-color:var(--text-light); opacity:.7; }
+.coupon-item .ci-header { display:flex; justify-content:space-between; align-items:start; }
+.coupon-item .ci-amount { font-size:28px; font-weight:900; color:var(--primary); }
+.coupon-item.used .ci-amount { color:var(--text-light); }
+.coupon-item .ci-merchant { font-size:14px; font-weight:600; }
+.coupon-item .ci-desc { font-size:12px; color:var(--text-light); margin-top:4px; }
+.coupon-item .ci-footer { display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+.coupon-item .ci-code { font-size:11px; color:var(--text-light); font-family:monospace; }
+.form-group { margin-bottom:16px; }
+.form-label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
+.form-input, .form-select, .form-textarea { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:10px; font-size:15px; outline:none; font-family:inherit; background:var(--card); }
+.form-input:focus, .form-select:focus { border-color:var(--primary); }
+.form-hint { font-size:12px; color:var(--text-light); margin-top:4px; }
+.steps { display:flex; justify-content:center; gap:8px; margin-bottom:20px; }
+.step-dot { width:10px; height:10px; border-radius:50%; background:var(--border); }
+.step-dot.active { background:var(--primary); }
+.step-dot.done { background:var(--secondary); }
+.photo-upload { width:100%; aspect-ratio:16/9; border:2px dashed var(--border); border-radius:var(--radius); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; color:var(--text-light); flex-direction:column; gap:8px; overflow:hidden; position:relative; }
+.photo-upload img { width:100%; height:100%; object-fit:cover; position:absolute; }
+.success-anim { text-align:center; padding:20px; }
+.success-anim .checkmark { width:64px; height:64px; border-radius:50%; background:var(--secondary); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; animation:popIn .4s ease; }
+@keyframes popIn { 0%{transform:scale(0)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.success-anim .checkmark::after { content:'\2713'; color:#fff; font-size:32px; font-weight:900; }
+.stats-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.stat-card { background:var(--card); border-radius:var(--radius); padding:16px; text-align:center; box-shadow:var(--shadow); }
+.stat-card .stat-num { font-size:32px; font-weight:900; color:var(--primary); }
+.stat-card .stat-label { font-size:12px; color:var(--text-light); margin-top:4px; }
+.review-list { display:flex; flex-direction:column; gap:10px; }
+.review-item { background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+.review-item .ri-header { display:flex; justify-content:space-between; align-items:center; }
+.review-item .ri-name { font-size:16px; font-weight:700; }
+.review-item .ri-status { font-size:12px; padding:4px 10px; border-radius:12px; font-weight:600; }
+.ri-status.pending { background:#FFF3CD; color:#856404; }
+.ri-status.approved { background:var(--secondary-light); color:var(--secondary); }
+.ri-status.rejected { background:#FDE8E8; color:var(--danger); }
+.review-item .ri-actions { display:flex; gap:8px; margin-top:12px; }
+.center-options { display:flex; flex-direction:column; gap:14px; }
+.center-card { background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); cursor:pointer; display:flex; align-items:center; gap:14px; border:2px solid transparent; }
+.center-card:active { border-color:var(--primary); transform:scale(.98); }
+.center-card .cc-icon { font-size:36px; }
+.center-card .cc-info { flex:1; }
+.center-card .cc-title { font-size:16px; font-weight:700; }
+.cc-desc { font-size:12px; color:var(--text-light); margin-top:2px; }
+.empty-state { text-align:center; padding:60px 20px; color:var(--text-light); }
+.empty-state .empty-icon { font-size:56px; display:block; margin-bottom:12px; }
+.empty-state .empty-text { font-size:15px; }
+.toast { position:fixed; top:80px; left:50%; transform:translateX(-50%); background:#333; color:#fff; padding:12px 24px; border-radius:25px; font-size:14px; z-index:300; pointer-events:none; animation:toastIn .3s ease; }
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-10px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+.hidden { display:none !important; }
+.shop-info-card { background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+.shop-info-card .shop-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.shop-avatar { width:56px; height:56px; border-radius:12px; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:24px; overflow:hidden; }
+.shop-avatar img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
+.shop-name { font-size:18px; font-weight:700; }
+.shop-status { font-size:13px; color:var(--text-light); }
+.shop-detail { font-size:14px; margin:8px 0; }
+.login-container { padding-top:40px; }
+.login-container h3 { text-align:center; margin-bottom:24px; }
+</style>
+</head>
+<body>
+<!-- Header -->
+<div class="header" id="header">
+  <button class="back-btn hidden" id="headerBack" onclick="goBack()">←</button>
+  <span id="headerTitle">🍜 餐饮灵感发散器</span>
+  <button class="action-btn hidden" id="headerAction"></button>
+</div>
+
+<div id="toastContainer"></div>
+<div id="modalContainer"></div>
+
+<!-- View: Home -->
+<div class="view active" id="view-home"><div id="homeContent"></div></div>
+
+<!-- View: My Coupons -->
+<div class="view" id="view-coupons"></div>
+
+<!-- View: Merchant Center -->
+<div class="view" id="view-merchant-center"></div>
+
+<!-- View: Merchant Register -->
+<div class="view" id="view-register"></div>
+
+<!-- View: Merchant Dashboard -->
+<div class="view" id="view-dashboard"></div>
+
+<!-- View: Admin -->
+<div class="view" id="view-admin"></div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-nav="home" onclick="navTo('home')">
+    <span class="nav-icon">🏠</span>首页
+  </button>
+  <button class="nav-item" data-nav="coupons" onclick="navTo('coupons')">
+    <span class="nav-icon">🎫</span>我的券
+  </button>
+  <button class="nav-item" data-nav="merchant-center" onclick="navTo('merchant-center')">
+    <span class="nav-icon">🏪</span>商家
+  </button>
+  <button class="nav-item" data-nav="admin" onclick="navTo('admin')">
+    <span class="nav-icon">⚙️</span>管理
+  </button>
+</nav>
+
+<script>
+var CATEGORIES = [
+  { id:'noodles', name:'面食', icon:'🍜', subs:['饺子','云吞面','西北面','螺蛳粉','热干面','重庆小面'] },
+  { id:'rice', name:'主食', icon:'🍚', subs:['盖浇饭','煲仔饭','炒饭','粥','黄焖鸡','煲仔菜'] },
+  { id:'western', name:'西餐', icon:'🍔', subs:['汉堡','披萨','意面','牛排','三明治','沙拉'] },
+  { id:'chinese', name:'中餐', icon:'🥢', subs:['川菜','粤菜','湘菜','东北菜','火锅','烧烤'] },
+  { id:'buffet', name:'自助餐', icon:'🍽️', subs:['火锅自助','烤肉自助','海鲜自助','日料自助','甜品自助'] },
+  { id:'tea', name:'茶饮', icon:'🧋', subs:['奶茶','果茶','咖啡','甜品','冰淇淋','鲜榨果汁'] }
+];
+
+function defMerchants(){ return [
+  { id:'yj-hf',name:'袁记云饺·华丰店',address:'顺德华丰路18号',phone:'13800000001',photo:'',category:'noodles',subcategory:'饺子',rating:4.8,distance:'1.2km',hours:'07:00-21:00',tags:['人气商家','回头率高','现包现煮'],coupon:{amount:5,threshold:25,code:'YJ-HF-2026'},verifyCode:'0682',status:'approved',stats:{claimed:0,verified:0},createdAt:Date.now()},
+  { id:'yj-xf',name:'袁记云饺·幸福店',address:'顺德幸福大道56号',phone:'13800000002',photo:'',category:'noodles',subcategory:'饺子',rating:4.6,distance:'2.5km',hours:'06:30-22:00',tags:['新店开业','环境舒适','量大实惠'],coupon:{amount:5,threshold:25,code:'YJ-XF-2026'},verifyCode:'0793',status:'approved',stats:{claimed:0,verified:0},createdAt:Date.now()}
+];}
+
+function L(k,d){ try{var v=localStorage.getItem('dn_'+k);return v?JSON.parse(v):d;}catch(e){return d;} }
+function S(k,v){ localStorage.setItem('dn_'+k,JSON.stringify(v)); }
+function GM(){ var l=L('m',null); if(!l){l=defMerchants();S('m',l);} return l; }
+function SM(l){ S('m',l); }
+function GC(){ return L('c',[]); }
+function SC(l){ S('c',l); }
+function GP(){ return L('p',[]); }
+function SP(l){ S('p',l); }
+
+var AS = { cv:'home', hl:'categories', sc:null, ss:null };
+
+function navTo(v){
+  document.querySelectorAll('.view').forEach(function(e){e.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(e){e.classList.remove('active');});
+  var ve=document.getElementById('view-'+v); if(ve)ve.classList.add('active');
+  var ne=document.querySelector('[data-nav="'+v+'"]'); if(ne)ne.classList.add('active');
+  AS.cv=v;
+  var ht=document.getElementById('headerTitle'), hb=document.getElementById('headerBack'), ha=document.getElementById('headerAction');
+  hb.classList.add('hidden'); ha.classList.add('hidden');
+  if(v==='home'){ ht.textContent='🍜 餐饮灵感发散器'; AS.hl='categories'; AS.sc=null; AS.ss=null; rHome(); }
+  else if(v==='coupons'){ ht.textContent='🎫 我的优惠券'; rCoupons(); }
+  else if(v==='merchant-center'){ ht.textContent='🏪 商家中心'; rMCenter(); }
+  else if(v==='register'){ ht.textContent='📝 商家入驻'; hb.classList.remove('hidden'); rRegister(); }
+  else if(v==='dashboard'){ ht.textContent='📊 商家后台'; hb.classList.remove('hidden'); rDash(); }
+  else if(v==='admin'){ ht.textContent='⚙️ 审核管理'; rAdmin(); }
+  var v2=document.getElementById('view-'+v); if(v2)v2.scrollTop=0;
+}
+
+function goBack(){
+  if(AS.cv==='register'||AS.cv==='dashboard') navTo('merchant-center');
+  else if(AS.cv==='home'&&AS.hl==='subcategories'){ AS.hl='categories'; AS.sc=null; rHome(); document.getElementById('headerBack').classList.add('hidden'); }
+  else if(AS.cv==='home'&&AS.hl==='merchants'){ AS.hl='subcategories'; AS.ss=null; rHome(); }
+}
+
+function rHome(){
+  var c=document.getElementById('homeContent'), hb=document.getElementById('headerBack'), h='';
+  if(AS.hl==='categories'){
+    hb.classList.add('hidden');
+    h='<div style="padding:20px 0 8px;"><h2 style="font-size:22px;margin-bottom:4px;">今天吃什么？</h2><p style="color:var(--text-light);font-size:14px;">选一个品类，让灵感自然发散 🎲</p></div><div class="category-grid">';
+    CATEGORIES.forEach(function(ct){ h+='<div class="cat-card" onclick="selCat(\''+ct.id+'\')"><span class="cat-icon">'+ct.icon+'</span><span class="cat-name">'+ct.name+'</span><span class="cat-count">'+ct.subs.length+' 种选择</span></div>'; });
+    h+='</div>';
+  } else if(AS.hl==='subcategories'){
+    hb.classList.remove('hidden');
+    var ct=CATEGORIES.find(function(x){return x.id===AS.sc;});
+    h='<div class="breadcrumb"><span class="crumb" onclick="AS.hl=\'categories\';AS.sc=null;rHome();">全部品类</span><span>›</span><span class="crumb current">'+ct.icon+' '+ct.name+'</span></div><div class="subcat-list">';
+    ct.subs.forEach(function(s){ h+='<div class="subcat-item" onclick="selSub(\''+s+'\')"><span class="subcat-name">'+s+'</span><span class="subcat-arrow">›</span></div>'; });
+    h+='</div>';
+  } else if(AS.hl==='merchants'){
+    hb.classList.remove('hidden');
+    var ct=CATEGORIES.find(function(x){return x.id===AS.sc;});
+    var ms=GM().filter(function(m){return m.status==='approved'&&m.category===AS.sc&&m.subcategory===AS.ss;});
+    h='<div class="breadcrumb"><span class="crumb" onclick="AS.hl=\'categories\';AS.sc=null;AS.ss=null;rHome();">全部品类</span><span>›</span><span class="crumb" onclick="AS.hl=\'subcategories\';rHome();">'+ct.name+'</span><span>›</span><span class="crumb current">'+AS.ss+'</span></div>';
+    if(ms.length===0) h+='<div class="empty-state"><span class="empty-icon">🏪</span><p class="empty-text">该品类暂无商家</p><p style="font-size:13px;color:var(--text-light);margin-top:4px;">快去商家入驻吧！</p></div>';
+    else { h+='<div class="merchant-list">'; ms.forEach(function(m){h+=rMCard(m);}); h+='</div>'; }
+  }
+  c.innerHTML=h;
+}
+
+function selCat(id){ AS.sc=id; AS.hl='subcategories'; rHome(); }
+function selSub(s){ AS.ss=s; AS.hl='merchants'; rHome(); }
+
+function rMCard(m){
+  var hc=GC().some(function(c){return c.merchantId===m.id&&c.status==='unused';});
+  var h='<div class="merchant-card"><div class="mc-header"><div class="mc-avatar">'+(m.photo?'<img src="'+m.photo+'" alt="">':'🏪')+'</div><div class="mc-info"><div class="mc-name">'+m.name+'</div><div class="mc-meta"><span class="mc-rating">⭐ '+m.rating+'</span><span>📍 '+m.distance+'</span><span>🕐 '+m.hours+'</span></div><div class="mc-tags">';
+  (m.tags||[]).forEach(function(t){h+='<span class="mc-tag">'+t+'</span>';});
+  h+='</div></div></div><div class="mc-coupon"><div class="mc-coupon-info"><span class="mc-coupon-amount">¥'+m.coupon.amount+'</span><span class="mc-coupon-desc">满'+m.coupon.threshold+'减'+m.coupon.amount+' · '+m.address+'</span></div><button class="btn btn-primary btn-sm" onclick="claimCp(\''+m.id+'\')" '+(hc?'disabled':'')+'>'+(hc?'已领取':'立即领券')+'</button></div></div>';
+  return h;
+}
+
+function claimCp(mid){
+  var ms=GM(), m=ms.find(function(x){return x.id===mid;}); if(!m) return;
+  if(GC().some(function(c){return c.merchantId===mid&&c.status==='unused';})){ toast('你已领取过该商家的优惠券'); return; }
+  var cp={id:'cp_'+Date.now(),merchantId:m.id,merchantName:m.name,amount:m.coupon.amount,threshold:m.coupon.threshold,code:m.coupon.code,status:'unused',claimedAt:Date.now(),usedAt:null};
+  var cs=GC(); cs.push(cp); SC(cs);
+  m.stats.claimed=(m.stats.claimed||0)+1; SM(ms);
+  var ov=document.createElement('div'); ov.className='modal-overlay';
+  ov.innerHTML='<div class="modal"><button class="close-btn" onclick="this.closest(\'.modal-overlay\').remove();rHome();">✕</button><h3 style="text-align:center;">🎉 恭喜获得优惠券！</h3><div class="coupon-ticket"><div><span class="ticket-amount">'+cp.amount+'</span><span class="ticket-unit" style="font-size:20px;">元</span></div><div class="ticket-desc">满'+cp.threshold+'元可用 · '+cp.merchantName+'</div><div class="ticket-code">核销码：'+cp.code+'</div></div><p style="font-size:13px;color:var(--text-light);text-align:center;">请截图保存，到店出示核销码</p><button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="this.closest(\'.modal-overlay\').remove();rHome();">我知道了</button></div>';
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();}); document.body.appendChild(ov);
+}
+
+var cTab='unused';
+function rCoupons(){
+  var c=document.getElementById('view-coupons'), cs=GC();
+  var fl=cTab==='all'?cs:cs.filter(function(x){return x.status===cTab;});
+  var h='<div class="tabs"><button class="tab-btn '+(cTab==='unused'?'active':'')+'" onclick="cTab=\'unused\';rCoupons();">未使用</button><button class="tab-btn '+(cTab==='used'?'active':'')+'" onclick="cTab=\'used\';rCoupons();">已使用</button><button class="tab-btn '+(cTab==='all'?'active':'')+'" onclick="cTab=\'all\';rCoupons();">全部</button></div>';
+  if(fl.length===0){
+    var m=cTab==='unused'?'还没有优惠券，快去领吧！':cTab==='used'?'还没有使用过的优惠券':'还没有任何优惠券';
+    h+='<div class="empty-state"><span class="empty-icon">🎫</span><p class="empty-text">'+m+'</p></div>';
+  } else {
+    fl.forEach(function(cp){
+      h+='<div class="coupon-item '+(cp.status==='used'?'used':'')+'"><div class="ci-header"><div><span class="ci-amount">¥'+cp.amount+'</span><span style="font-size:14px;color:var(--text-light);"> 优惠券</span></div><span style="font-size:12px;padding:4px 10px;border-radius:12px;background:'+(cp.status==='used'?'#eee':'var(--primary-light)')+';color:'+(cp.status==='used'?'var(--text-light)':'var(--primary)')+';">'+(cp.status==='used'?'已使用':'未使用')+'</span></div><div class="ci-merchant">'+cp.merchantName+'</div><div class="ci-desc">满'+cp.threshold+'元可用</div><div class="ci-footer"><span class="ci-code">核销码：'+cp.code+'</span>';
+      if(cp.status==='unused') h+='<button class="btn btn-secondary btn-sm" onclick="openVfy(\''+cp.id+'\')">去使用</button>';
+      else h+='<span style="font-size:12px;color:var(--text-light);">'+new Date(cp.usedAt).toLocaleDateString()+' 已核销</span>';
+      h+='</div></div>';
+    });
+  }
+  c.innerHTML=h;
+}
+
+function openVfy(cid){
+  var cs=GC(), cp=cs.find(function(x){return x.id===cid;}); if(!cp) return;
+  var ms=GM(), m=ms.find(function(x){return x.id===cp.merchantId;});
+  var ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='vfyOV';
+  ov.innerHTML='<div class="modal"><button class="close-btn" onclick="document.getElementById(\'vfyOV\').remove();">✕</button><h3>🔐 商家核销</h3><p style="font-size:14px;color:var(--text-light);margin-bottom:12px;">请在 '+(m?m.name:cp.merchantName)+' 店员处获取4位核销码</p><p style="font-size:13px;color:var(--text-light);margin-bottom:16px;">优惠券：满'+cp.threshold+'减'+cp.amount+' · 券码：'+cp.code+'</p><input type="text" class="verify-input" id="vfyInp" placeholder="输入4位核销码" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,\'\');document.getElementById(\'vfyErr\').style.display=\'none\';this.classList.remove(\'error\');"><div class="verify-error" id="vfyErr">❌ 核销码错误，请重新输入</div><button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="vfyCp(\''+cid+'\')">确认核销</button></div>';
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();}); document.body.appendChild(ov);
+  setTimeout(function(){var inp=document.getElementById('vfyInp');if(inp)inp.focus();},300);
+}
+
+function vfyCp(cid){
+  var inp=document.getElementById('vfyInp'), err=document.getElementById('vfyErr'), code=inp.value.trim();
+  var cs=GC(), cp=cs.find(function(x){return x.id===cid;}); if(!cp) return;
+  var ms=GM(), m=ms.find(function(x){return x.id===cp.merchantId;});
+  if(code===(m?m.verifyCode:'')){
+    cp.status='used'; cp.usedAt=Date.now(); SC(cs);
+    if(m){ m.stats.verified=(m.stats.verified||0)+1; SM(ms); }
+    var ov=document.getElementById('vfyOV');
+    ov.innerHTML='<div class="modal"><div class="success-anim"><div class="checkmark"></div><h3>核销成功！</h3><p style="color:var(--text-light);">优惠券已使用，感谢光临 🎉</p></div><button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="document.getElementById(\'vfyOV\').remove();rCoupons();">完成</button></div>';
+  } else { inp.classList.add('error'); err.style.display='block'; inp.value=''; inp.focus(); }
+}
+
+function rMCenter(){
+  document.getElementById('view-merchant-center').innerHTML='<div class="center-options" style="margin-top:20px;"><div class="center-card" onclick="navTo(\'register\')"><span class="cc-icon">📝</span><div class="cc-info"><div class="cc-title">商家入驻</div><div class="cc-desc">填写店铺信息，提交审核后即可上线</div></div><span style="font-size:20px;color:var(--text-light);">›</span></div><div class="center-card" onclick="navTo(\'dashboard\')"><span class="cc-icon">📊</span><div class="cc-info"><div class="cc-title">商家后台</div><div class="cc-desc">管理店铺信息、优惠券、核销码及查看数据</div></div><span style="font-size:20px;color:var(--text-light);">›</span></div></div>';
+}
+
+var rStep=1, rData={photo:''};
+function rRegister(){
+  var c=document.getElementById('view-register'), T=5, sc='';
+  if(rStep===1) sc='<h3 style="margin-bottom:16px;">基本信息</h3><div class="form-group"><label class="form-label">店铺名称 *</label><input class="form-input" id="rn" placeholder="请输入店铺名称" value="'+(rData.name||'')+'"></div><div class="form-group"><label class="form-label">联系电话 *</label><input class="form-input" id="rp" placeholder="请输入手机号" type="tel" value="'+(rData.phone||'')+'"></div><div class="form-group"><label class="form-label">店铺地址 *</label><input class="form-input" id="ra" placeholder="请输入详细地址" value="'+(rData.address||'')+'"></div><div class="form-group"><label class="form-label">营业时间</label><input class="form-input" id="rh" placeholder="如：07:00-21:00" value="'+(rData.hours||'')+'"></div><div class="form-group"><label class="form-label">距离参考</label><input class="form-input" id="rd" placeholder="如：1.5km" value="'+(rData.distance||'')+'"></div>';
+  else if(rStep===2) sc='<h3 style="margin-bottom:16px;">上传店面照片</h3><div class="photo-upload" id="pu" onclick="document.getElementById(\'pi\').click()">'+(rData.photo?'<img src="'+rData.photo+'" alt="">':'<span style="font-size:36px;">📷</span><span>点击上传店面照片</span>')+'</div><input type="file" id="pi" accept="image/*" style="display:none;" onchange="hPhoto(event)"><p class="form-hint">支持JPG、PNG，建议横版照片</p>';
+  else if(rStep===3){ sc='<h3 style="margin-bottom:16px;">选择品类</h3>';
+    CATEGORIES.forEach(function(ct){ sc+='<div class="form-group"><label class="form-label">'+ct.icon+' '+ct.name+'</label><select class="form-select" id="rs_'+ct.id+'" onchange="uCat(\''+ct.id+'\',this.value)"><option value="">不选</option>'; ct.subs.forEach(function(s){ sc+='<option value="'+s+'" '+(rData.category===ct.id&&rData.subcategory===s?'selected':'')+'>'+s+'</option>'; }); sc+='</select></div>'; });
+    sc+='<p class="form-hint">请选择一个品类的细分分类</p>'; }
+  else if(rStep===4) sc='<h3 style="margin-bottom:16px;">设置优惠券</h3><div class="form-group"><label class="form-label">优惠金额（元）*</label><input class="form-input" id="rca" placeholder="如：5" type="number" value="'+(rData.couponAmount||'')+'"></div><div class="form-group"><label class="form-label">使用门槛（元）*</label><input class="form-input" id="rct" placeholder="如：25" type="number" value="'+(rData.couponThreshold||'')+'"></div><div class="form-group"><label class="form-label">核销码（4位数字）*</label><input class="form-input" id="rvc" placeholder="如：1234" maxlength="4" value="'+(rData.verifyCode||'')+'" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"></div><p class="form-hint">核销码用于顾客到店核销优惠券</p>';
+  else if(rStep===5) sc='<h3 style="margin-bottom:16px;">确认信息</h3><div style="background:var(--bg);border-radius:var(--radius);padding:16px;"><p><strong>店铺名：</strong>'+(rData.name||'(未填写)')+'</p><p><strong>电话：</strong>'+(rData.phone||'(未填写)')+'</p><p><strong>地址：</strong>'+(rData.address||'(未填写)')+'</p><p><strong>品类：</strong>'+(rData.subcategory||'(未选择)')+'</p><p><strong>优惠券：</strong>满'+(rData.couponThreshold||'?')+'减'+(rData.couponAmount||'?')+'</p><p><strong>核销码：</strong>'+(rData.verifyCode||'(未设置)')+'</p></div><p style="font-size:13px;color:var(--text-light);margin-top:12px;">提交后将进入审核，审核通过后即可在首页展示</p>';
+  var d=''; for(var i=1;i<=T;i++) d+='<span class="step-dot '+(i===rStep?'active':'')+(i<rStep?'done':'')+'"></span>';
+  var b='<div style="display:flex;gap:12px;margin-top:20px;">'; if(rStep>1)b+='<button class="btn btn-outline" style="flex:1;" onclick="pStep()">上一步</button>'; if(rStep<T)b+='<button class="btn btn-primary" style="flex:1;" onclick="nStep()">下一步</button>'; else b+='<button class="btn btn-primary" style="flex:1;" onclick="subReg()">提交审核</button>'; b+='</div>';
+  c.innerHTML='<div class="steps">'+d+'</div>'+sc+b;
+}
+
+function uCat(cid,sub){ if(sub){rData.category=cid;rData.subcategory=sub;} else if(rData.category===cid){rData.category='';rData.subcategory='';} }
+function savStep(){
+  if(rStep===1){ rData.name=(document.getElementById('rn')||{}).value||''; rData.phone=(document.getElementById('rp')||{}).value||''; rData.address=(document.getElementById('ra')||{}).value||''; rData.hours=(document.getElementById('rh')||{}).value||''; rData.distance=(document.getElementById('rd')||{}).value||''; }
+  else if(rStep===4){ rData.couponAmount=(document.getElementById('rca')||{}).value||''; rData.couponThreshold=(document.getElementById('rct')||{}).value||''; rData.verifyCode=(document.getElementById('rvc')||{}).value||''; }
+}
+function nStep(){ savStep(); if(rStep===1&&(!rData.name||!rData.phone||!rData.address)){toast('请填写必填项');return;} if(rStep<5){rStep++;rRegister();} }
+function pStep(){ savStep(); if(rStep>1){rStep--;rRegister();} }
+function hPhoto(e){ var f=e.target.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(ev){rData.photo=ev.target.result;rRegister();}; r.readAsDataURL(f); }
+
+function subReg(){
+  savStep();
+  if(!rData.name||!rData.phone||!rData.address||!rData.subcategory||!rData.couponAmount||!rData.couponThreshold||!rData.verifyCode){toast('请完善所有必填信息');return;}
+  if(rData.verifyCode.length!==4||!/^\d{4}$/.test(rData.verifyCode)){toast('核销码必须为4位数字');return;}
+  var nm={id:'m_'+Date.now(),name:rData.name,address:rData.address,phone:rData.phone,photo:rData.photo,category:rData.category,subcategory:rData.subcategory,rating:0,distance:rData.distance||'未知',hours:rData.hours||'未设置',tags:[],coupon:{amount:parseInt(rData.couponAmount),threshold:parseInt(rData.couponThreshold),code:'MC-'+Date.now().toString(36).toUpperCase()},verifyCode:rData.verifyCode,status:'pending',stats:{claimed:0,verified:0},createdAt:Date.now()};
+  var p=GP(); p.push(nm); SP(p);
+  toast('提交成功！请等待审核'); rStep=1; rData={photo:''}; navTo('merchant-center');
+}
+
+var dm=null, dem=false;
+function rDash(){
+  var c=document.getElementById('view-dashboard');
+  if(!dm){ c.innerHTML='<div class="login-container"><h3>商家登录</h3><div class="form-group"><label class="form-label">手机号</label><input class="form-input" id="dp" placeholder="请输入注册时填写的手机号" type="tel"></div><button class="btn btn-primary btn-block" onclick="mLogin()">登录</button><p style="text-align:center;margin-top:16px;font-size:13px;color:var(--text-light);">登录后可管理店铺信息和优惠券</p></div>'; return; }
+  var m=dm, h='<div class="stats-row"><div class="stat-card"><div class="stat-num">'+(m.stats.claimed||0)+'</div><div class="stat-label">领券人数</div></div><div class="stat-card"><div class="stat-num">'+(m.stats.verified||0)+'</div><div class="stat-label">核销人数</div></div></div>';
+  if(dem) h+=rEditF(m); else h+=rShopInfo(m);
+  h+='<button class="btn btn-outline btn-block" style="margin-top:12px;color:var(--danger);border-color:var(--danger);" onclick="dm=null;dem=false;navTo(\'merchant-center\');">退出登录</button>';
+  c.innerHTML=h;
+}
+
+function rShopInfo(m){
+  return '<div class="shop-info-card"><div class="shop-header"><div class="shop-avatar">'+(m.photo?'<img src="'+m.photo+'" alt="">':'🏪')+'</div><div><div class="shop-name">'+m.name+'</div><div class="shop-status">'+(m.status==='approved'?'✅ 已通过':m.status==='pending'?'⏳ 审核中':'❌ 已驳回')+'</div></div></div><p class="shop-detail">📍 '+m.address+'</p><p class="shop-detail">📞 '+m.phone+'</p><p class="shop-detail">🕐 '+m.hours+'</p><p class="shop-detail">🏷️ '+m.subcategory+'</p><p class="shop-detail">🎫 满'+m.coupon.threshold+'减'+m.coupon.amount+'</p><p class="shop-detail">🔐 核销码：'+m.verifyCode+'</p><p class="shop-detail">🎟️ 券码：'+m.coupon.code+'</p><button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="dem=true;rDash();">编辑信息</button></div>';
+}
+
+function rEditF(m){
+  return '<div style="background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);"><h3 style="margin-bottom:16px;">编辑店铺信息</h3><div class="form-group"><label class="form-label">店铺名称</label><input class="form-input" id="en" value="'+m.name+'"></div><div class="form-group"><label class="form-label">地址</label><input class="form-input" id="ea" value="'+m.address+'"></div><div class="form-group"><label class="form-label">营业时间</label><input class="form-input" id="eh" value="'+m.hours+'"></div><div class="form-group"><label class="form-label">距离</label><input class="form-input" id="ed" value="'+m.distance+'"></div><div class="form-group"><label class="form-label">优惠金额</label><input class="form-input" id="eca" type="number" value="'+m.coupon.amount+'"></div><div class="form-group"><label class="form-label">使用门槛</label><input class="form-input" id="ect" type="number" value="'+m.coupon.threshold+'"></div><div class="form-group"><label class="form-label">核销码（4位数字）</label><input class="form-input" id="evc" maxlength="4" value="'+m.verifyCode+'" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"></div><div class="form-group"><label class="form-label">店面照片</label><div class="photo-upload" onclick="document.getElementById(\'epi\').click()" style="aspect-ratio:3/2;">'+(m.photo?'<img src="'+m.photo+'" alt="">':'<span style="font-size:28px;">📷</span><span>点击更换照片</span>')+'</div><input type="file" id="epi" accept="image/*" style="display:none;" onchange="hEPhoto(event)"></div><div style="display:flex;gap:10px;margin-top:16px;"><button class="btn btn-outline" style="flex:1;" onclick="dem=false;rDash();">取消</button><button class="btn btn-primary" style="flex:1;" onclick="sEdit()">保存</button></div></div>';
+}
+
+function mLogin(){
+  var phone=((document.getElementById('dp')||{}).value||'').trim(); if(!phone){toast('请输入手机号');return;}
+  var all=GM().concat(GP()), m=all.find(function(x){return x.phone===phone;});
+  if(!m){toast('未找到该手机号对应的商家');return;} dm=m; dem=false; rDash();
+}
+
+function hEPhoto(e){ var f=e.target.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(ev){dm.photo=ev.target.result;rDash();}; r.readAsDataURL(f); }
+
+function sEdit(){
+  var m=dm;
+  m.name=(document.getElementById('en')||{}).value||m.name; m.address=(document.getElementById('ea')||{}).value||m.address; m.hours=(document.getElementById('eh')||{}).value||m.hours; m.distance=(document.getElementById('ed')||{}).value||m.distance;
+  m.coupon.amount=parseInt((document.getElementById('eca')||{}).value)||m.coupon.amount; m.coupon.threshold=parseInt((document.getElementById('ect')||{}).value)||m.coupon.threshold;
+  var nc=(document.getElementById('evc')||{}).value; if(nc&&/^\d{4}$/.test(nc))m.verifyCode=nc;
+  if(m.status==='pending'){ var p=GP(), i=p.findIndex(function(x){return x.id===m.id;}); if(i>=0)p[i]=m; SP(p); }
+  else { var ms=GM(), i=ms.findIndex(function(x){return x.id===m.id;}); if(i>=0)ms[i]=m; SM(ms); }
+  dem=false; rDash(); toast('保存成功！');
+}
+
+var aTab='pending';
+function rAdmin(){
+  var c=document.getElementById('view-admin'), ms=GM(), p=GP(), all=ms.concat(p);
+  var pl=all.filter(function(m){return m.status==='pending';}), al=all.filter(function(m){return m.status==='approved';}), rl=all.filter(function(m){return m.status==='rejected';});
+  var list=aTab==='pending'?pl:aTab==='approved'?al:rl;
+  var h='<div class="tabs"><button class="tab-btn '+(aTab==='pending'?'active':'')+'" onclick="aTab=\'pending\';rAdmin();">待审核 ('+pl.length+')</button><button class="tab-btn '+(aTab==='approved'?'active':'')+'" onclick="aTab=\'approved\';rAdmin();">已通过 ('+al.length+')</button><button class="tab-btn '+(aTab==='rejected'?'active':'')+'" onclick="aTab=\'rejected\';rAdmin();">已驳回 ('+rl.length+')</button></div>';
+  if(list.length===0) h+='<div class="empty-state"><span class="empty-icon">📋</span><p class="empty-text">暂无数据</p></div>';
+  else { h+='<div class="review-list">';
+    list.forEach(function(m){
+      var sl=m.status==='pending'?'待审核':m.status==='approved'?'已通过':'已驳回';
+      h+='<div class="review-item"><div class="ri-header"><span class="ri-name">'+m.name+'</span><span class="ri-status '+m.status+'">'+sl+'</span></div><p style="font-size:13px;color:var(--text-light);margin:6px 0;">📍 '+m.address+' | 📞 '+m.phone+'</p><p style="font-size:13px;color:var(--text-light);">🏷️ '+m.subcategory+' | 🎫 满'+m.coupon.threshold+'减'+m.coupon.amount+' | 🔐 '+m.verifyCode+'</p>';
+      if(aTab==='pending') h+='<div class="ri-actions"><button class="btn btn-secondary btn-sm" style="flex:1;" onclick="appM(\''+m.id+'\')">✅ 通过</button><button class="btn btn-outline btn-sm" style="flex:1;color:var(--danger);border-color:var(--danger);" onclick="rejM(\''+m.id+'\')">❌ 驳回</button></div>';
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+  c.innerHTML=h;
+}
+
+function appM(id){
+  var ms=GM(), p=GP(), t=ms.find(function(x){return x.id===id;});
+  if(!t){ t=p.find(function(x){return x.id===id;}); if(!t)return; SP(p.filter(function(x){return x.id!==id;})); t.status='approved'; ms.push(t); SM(ms); }
+  else { t.status='approved'; SM(ms); }
+  toast('已通过审核'); rAdmin();
+}
+
+function rejM(id){
+  var ms=GM(), p=GP(), t=ms.find(function(x){return x.id===id;});
+  if(!t){ t=p.find(function(x){return x.id===id;}); if(!t)return; SP(p.filter(function(x){return x.id!==id;})); t.status='rejected'; ms.push(t); SM(ms); }
+  else { t.status='rejected'; SM(ms); }
+  toast('已驳回'); rAdmin();
+}
+
+function toast(msg){
+  var ex=document.querySelector('.toast'); if(ex)ex.remove();
+  var t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(function(){t.remove();},2000);
+}
+
+function init(){ GM(); navTo('home'); }
+init();
+</script>
+</body>
+</html>
